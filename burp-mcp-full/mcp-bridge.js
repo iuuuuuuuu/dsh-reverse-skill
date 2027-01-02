@@ -45,8 +45,10 @@ async function fetchTools() {
       hostname: BURP_HOST, port: BURP_PORT, path: '/tools', method: 'GET',
       headers: AUTH_HEADERS
     }, (res) => {
+      res.setEncoding('utf8');
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode !== 200) {
           reject(new Error(`Cannot fetch tools: HTTP ${res.statusCode} ${data.slice(0, 200)}`));
@@ -94,8 +96,10 @@ async function callTool(toolName, params) {
       hostname: BURP_HOST, port: BURP_PORT, path: '/', method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body), ...AUTH_HEADERS }
     }, (res) => {
+      res.setEncoding('utf8');
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode === 403) {
           reject(new Error('Burp MCP rejected the request: missing or invalid BURP_MCP_TOKEN. Set BURP_MCP_TOKEN to match the token in ~/.burp-mcp-token.'));
@@ -335,12 +339,12 @@ async function handleRequest(msg) {
 }
 
 // Main stdio loop
-async function main() {
-  try {
-    await ensureTools();
-  } catch (e) {
+function main() {
+  // Initialization does not need the backend's tool list. Keep stdin responsive
+  // while discovery is pending; tool requests share the same in-flight promise.
+  ensureTools().catch(() => {
     process.stderr.write(`[burp-mcp-bridge] WARNING: Cannot connect to Burp at ${BURP_HOST}:${BURP_PORT}. Start Burp first.\n`);
-  }
+  });
 
   const rl = readline.createInterface({ input: process.stdin, terminal: false });
   let pending = 0;

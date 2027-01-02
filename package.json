@@ -1,6 +1,6 @@
 {
   "name": "dsh-reverse-skill",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "DSH plugin that bundles the upstream reverse-skill corpus (88 skills) as a skill provider and tracks upstream commits.",
   "type": "module",
   "main": "lib/index.js",
@@ -87,5 +87,5 @@
     "verify": "node tools/verify.mjs",
     "test": "node tools/verify.mjs && node tools/test-provider.mjs"
   },
-  "upstreamCommit": "b972ad0e90f26d8f044828f004da22a4a585da12"
+  "upstreamCommit": "d3498a1ecd8960ea7c2cca45a90a4de61bba5e42"
 }
